@@ -1,4 +1,4 @@
-// 关卡定义（所有单元共用）。每个单元的题库在 units/ 文件夹里，一个单元一个文件。
+// 关卡定义（所有单元共用，单元可以用 mods 覆盖标题 / 说明 / 提示）。每个单元的题库在 units/ 文件夹里，一个单元一个文件。
 // 题型：spell（听写拼写） choice（选择，可带朗读/短文） order（连词成句）
 
 const MODULES = [
@@ -7,15 +7,15 @@ const MODULES = [
     icon: "✏️",
     title: "单词听写",
     desc: "听发音，拼出单词",
-    tip: "试卷里 goods、services、spend、drinks、sale 写错了，这里多练几遍！",
+    tip: "听不清可以点“慢速”。写错了没关系，照着正确拼写再写一遍就记住了。",
     perRound: 10,
   },
   {
     id: "verb",
     icon: "🧩",
-    title: "动词选一选",
-    desc: "want / need / pay / put / wait / save …",
-    tip: "选词填空错得最多。记住固定搭配：pay for、put…in、wait for、save up。",
+    title: "词语选一选",
+    desc: "选出正确的词填空",
+    tip: "先把整句话读完，再看哪个词最合适。",
     perRound: 10,
   },
   {
@@ -23,15 +23,15 @@ const MODULES = [
     icon: "❓",
     title: "问句我会写",
     desc: "看答句，排出正确的问句",
-    tip: "根据答句写问句是最大的弱项。先看答句，再想问句的“骨架”。",
+    tip: "先看答句，再想问句的“骨架”：疑问词 + 助动词 + 主语 + 动词。",
     perRound: 10,
   },
   {
     id: "listen",
     icon: "🎧",
     title: "听问句选答句",
-    desc: "分清 be going to 和过去式",
-    tip: "问句里有 going to 就答将来；有 did / yesterday 就答过去。",
+    desc: "听问句，选出合适的答句",
+    tip: "先听清问句开头：What / Where / How / Did / Is … 开头不同，答法不同。",
     perRound: 10,
   },
   {
@@ -55,7 +55,7 @@ const MODULES = [
     icon: "📝",
     title: "写作好句子",
     desc: "改错句 + 排好句，为作文打基础",
-    tip: "作文要写够 6 句：有多少钱、想买什么、打算怎么做、价格怎样、建议。",
+    tip: "写完检查：句子开头大写，句末有标点，每句都有动词。",
     perRound: 10,
   },
 ];

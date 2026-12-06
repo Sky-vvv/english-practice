@@ -292,7 +292,22 @@ I'm going to put half of my money in my piggy bank.
 Here is my idea: Remember to make a list before you buy things!`;
 
 UNITS.push({
-  id: "u4", name: "第四单元", title: "理财小达人", desc: "零用钱 · be going to",
+  id: "u4", name: "Unit 4", title: "Managing money well", desc: "理财 · 零用钱 · be going to",
+  mods: {
+    spell: { tip: "试卷里 goods、services、spend、drinks、sale 写错了，这里多练几遍！" },
+    verb: { title: "动词选一选", desc: "want / need / pay / put / wait / save …", tip: "选词填空错得最多。记住固定搭配：pay for、put…in、wait for、save up。" },
+    question: { tip: "根据答句写问句是最大的弱项。先看答句，再想问句的“骨架”。" },
+    listen: { desc: "分清 be going to 和过去式", tip: "问句里有 going to 就答将来；有 did / yesterday 就答过去。" },
+    write: { tip: "作文要写够 6 句：有多少钱、想买什么、打算怎么做、价格怎样、建议。" },
+  },
+  essayTips: [
+    "① 我有多少钱：I have … yuan.",
+    "② 我需要什么：I need …（必须要的）",
+    "③ 我想要什么：I want to buy …（想要的）",
+    "④ 打算怎么做：I'm going to …（be going to + 动词原形）",
+    "⑤ 我的看法：It's expensive / useful / nice / cheap.",
+    "⑥ 一条建议：You can … / Remember to …",
+  ],
   SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY,
   essayTopic: "介绍你的支出计划，并提一条合理消费的建议（不少于 6 句）。",
 });

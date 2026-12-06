@@ -72,12 +72,13 @@ function setUnit(id) {
 }
 const uk = (k) => `${unit.id}|${k}`;
 const unitWrongKeys = () => Object.keys(store.wrong).filter((k) => k.startsWith(unit.id + "|"));
-const unitModules = () => MODULES.filter((m) => itemsFor(m.id).length);
+const modOf = (id) => ({ ...MODULES.find((m) => m.id === id), ...((unit.mods || {})[id] || {}) });
+const unitModules = () => MODULES.filter((m) => itemsFor(m.id).length).map((m) => modOf(m.id));
 
 // ===== 题目整理 =====
 function itemsFor(mod) {
   switch (mod) {
-    case "spell": return SPELL.map((x, i) => ({ key: uk(`spell:${i}`), kind: "spell", ...x }));
+    case "spell": return SPELL.map((x, i) => ({ key: uk(`spell:${i}`), kind: "spell", ...x, exp: x.note }));
     case "verb": return VERB.map((x, i) => ({ key: uk(`verb:${i}`), kind: "choice", prompt: "选出正确的词填空：", sentence: x.q, options: x.options, answer: x.answer, exp: x.exp, readable: true }));
     case "question": return QUESTION.map((x, i) => x.type === "order"
       ? { key: uk(`question:${i}`), kind: "order", prompt: "看答句，把问句排好：", hint: x.hint, answer: x.answer, exp: x.exp }
@@ -106,7 +107,7 @@ function buildRound(modId) {
     const keys = unitWrongKeys();
     return shuffle(ALL_ITEMS().filter((it) => keys.includes(it.key))).slice(0, 12);
   }
-  const mod = MODULES.find((m) => m.id === modId);
+  const mod = modOf(modId);
   const items = itemsFor(modId);
   if (modId === "read") {
     // 随机两篇短文，题目按原顺序
@@ -133,14 +134,13 @@ function renderHome() {
     </header>
     <div class="units">
       ${UNITS.map((u) => `<button class="unit ${u.id === unit.id ? "on" : ""}" data-unit="${u.id}"><b>${esc(u.name)}</b><span>${esc(u.title)}</span></button>`).join("")}
-      <span class="unit soon"><b>更多单元</b><span>陆续添加中</span></span>
     </div>
-    <p class="hello"><b>${esc(unit.name)} · ${esc(unit.title)}</b>（${esc(unit.desc)}）<br>今天练一个小关卡就很棒！每答对一题得 1 颗星 ⭐</p>
+    <p class="hello"><b>${esc(unit.name)} · ${esc(unit.title)}</b>　${esc(unit.desc)}<br>今天练一个小关卡就很棒！每答对一题得 1 颗星 ⭐</p>
     <div class="grid">
       ${unitModules().map((m) => `
         <button class="card" data-mod="${m.id}">
           <span class="icon">${m.icon}</span>
-          <span class="title">${m.title}</span>
+          <span class="title">${esc(m.title)}</span>
           <span class="desc">${esc(m.desc)}</span>
           ${store.best[uk(m.id)] != null ? `<span class="best">最好成绩 ${store.best[uk(m.id)]}%</span>` : `<span class="best new">还没练过</span>`}
         </button>`).join("")}
@@ -181,13 +181,7 @@ function renderEssay() {
         ${MODEL_ESSAY.split("\n").map((l) => `<li><span>${esc(l)}</span> <button class="mini speak" data-say="${esc(l)}">🔊</button></li>`).join("")}
       </ol>
       <div class="exp">
-        <b>写作小公式：</b><br>
-        ① 我有多少钱：I have … yuan.<br>
-        ② 我需要什么：I need …（必须要的）<br>
-        ③ 我想要什么：I want to buy …（想要的）<br>
-        ④ 打算怎么做：I'm going to …（be going to + 动词原形）<br>
-        ⑤ 我的看法：It's expensive / useful / nice / cheap.<br>
-        ⑥ 一条建议：You can … / Remember to …<br>
+        ${(unit.essayTips || []).length ? `<b>写作小公式：</b><br>${unit.essayTips.map(esc).join("<br>")}<br>` : ""}
         写完检查：句子开头大写，句末有句号，每句都有动词！
       </div>
       <button class="big" id="read-all">🔊 全文朗读</button>
@@ -209,14 +203,14 @@ function startRound(modId) {
 
 function modTitle(id) {
   if (id === "review") return "📒 错题本";
-  const m = MODULES.find((x) => x.id === id);
+  const m = modOf(id);
   return `${m.icon} ${m.title}`;
 }
 
 function renderItem() {
   const it = round.items[round.i];
   const total = round.items.length;
-  const mod = MODULES.find((m) => m.id === round.modId);
+  const mod = round.modId === "review" ? null : modOf(round.modId);
   const showTip = round.i === 0 && mod;
   app().innerHTML = `
     <header class="top">
@@ -478,5 +472,5 @@ function renderSummary() {
   $("#again").onclick = () => startRound(round.modId);
 }
 
-setUnit(store.unit);
+setUnit(store.unit || "u4");
 renderHome();
