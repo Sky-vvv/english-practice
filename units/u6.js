@@ -1,5 +1,23 @@
 // Unit 6 Energy, nature and us：节约能源 · should / can
 (function () {
+// 课本 Appendix 4 Useful expressions（常用表达法）原句
+const BOOK = [
+  {"type": "order", "hint": "关于它你知道些什么？", "answer": "What do you know about it ?"},
+  {"type": "order", "hint": "流水可以发电。", "answer": "Running water can make electricity .", "exp": "make electricity：发电。"},
+  {"type": "order", "hint": "关于水你还想了解些什么？", "answer": "What else do you want to know about water ?", "exp": "What else …? 还有什么……？"},
+  {"type": "order", "hint": "水从哪儿来？", "answer": "Where does water come from ?", "exp": "does 后面用原形 come。"},
+  {"type": "order", "hint": "风能、太阳能和水能是不同类型的绿色能源。", "answer": "Wind power , solar power and water power are types of green energy .", "exp": "三样东西并列：A, B and C。"},
+  {"type": "order", "hint": "但是很多资源快要耗尽了。", "answer": "But many resources are running out .", "exp": "are running out：正在耗尽。"},
+  {"type": "order", "hint": "我们该怎么办？", "answer": "What should we do ?"},
+  {"type": "order", "hint": "我们怎样才能节约能源？", "answer": "How can we save energy ?"},
+  {"type": "order", "hint": "我们可以快速淋浴。", "answer": "We can take quick showers ."},
+  {"type": "order", "hint": "我们还可以使用 LED 照明。", "answer": "We can also use LED lighting .", "exp": "also 放在 can 后面、动词前面。"},
+  {"type": "order", "hint": "我们应该少用空调。", "answer": "We should use air conditioners less .", "exp": "less 放在句末：少用。"},
+  {"type": "choice", "q": "How can we save energy?", "options": ["We can take quick showers.", "Running water can make electricity.", "Many resources are running out."], "answer": "We can take quick showers.", "exp": "问“怎样节约”，回答 We can …"},
+  {"type": "choice", "q": "哪些是绿色能源（green energy）？", "options": ["Wind power, solar power and water power.", "Air conditioners and showers.", "LED lighting and electricity."], "answer": "Wind power, solar power and water power.", "prompt": "根据课本选择：", "exp": "课本原句：Wind power, solar power and water power are types of green energy."},
+  {"type": "choice", "q": "What do you know about water?", "options": ["Running water can make electricity.", "Where does water come from?", "What should we do?"], "answer": "Running water can make electricity.", "exp": "问“你知道什么”，要回答一个事实，不能再用问句回答。"},
+];
+
 const SPELL = [
   { answer: ["power"], cn: "能量；电力", sentence: "The sun gives us power.", note: "pow-er。" },
   { answer: ["electricity"], cn: "电", sentence: "We should save electricity.", note: "e-lec-tri-ci-ty，分五段记。" },
@@ -133,6 +151,6 @@ UNITS.push({
   },
   essayTopic: "Let's save energy：写写我们怎样节约能源（不少于 6 句）。",
   essayTips: ["① 开头：We use energy every day.", "② 为什么要节约：Some resources may run out.", "③ 我怎么做：I turn off … / I take … / I reuse …", "④ 不应该做：We shouldn't waste …", "⑤ 结尾：Small changes can make a big difference!"],
-  SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY,
+  BOOK, SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY,
 });
 })();

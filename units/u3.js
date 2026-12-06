@@ -1,5 +1,23 @@
 // Unit 3 Healthy life：生病与健康 · should / shouldn't
 (function () {
+// 课本 Appendix 4 Useful expressions（常用表达法）原句
+const BOOK = [
+  {"type": "order", "hint": "你感觉怎么样？", "answer": "How do you feel ?"},
+  {"type": "order", "hint": "我头痛还流鼻涕。", "answer": "My head hurts and I have a runny nose .", "exp": "My head hurts：我头疼。head 是单数，hurt 加 s。"},
+  {"type": "order", "hint": "听到这个我很难过。", "answer": "I'm sorry to hear that ."},
+  {"type": "order", "hint": "也许你应该去看医生。", "answer": "Maybe you should see a doctor .", "exp": "Maybe 放句首；should + 动词原形。"},
+  {"type": "order", "hint": "我们怎样能过健康的生活？", "answer": "How can we live a healthy life ?", "exp": "live a healthy life：过健康的生活。"},
+  {"type": "order", "hint": "我们需要吃健康的食物。", "answer": "We need to eat healthy food .", "exp": "need to + 动词原形。"},
+  {"type": "order", "hint": "我们还应该运动。", "answer": "We should exercise too .", "exp": "too 放在句末。"},
+  {"type": "order", "hint": "（保持）健康的饮食。", "answer": "Have a healthy diet ."},
+  {"type": "order", "hint": "不要熬夜。", "answer": "Don't stay up late ."},
+  {"type": "order", "hint": "想开心的事情。", "answer": "Think about happy things ."},
+  {"type": "order", "hint": "加入俱乐部和团队。", "answer": "Join clubs and teams ."},
+  {"type": "choice", "q": "How do you feel?", "options": ["I feel ill. My head hurts and I have a runny nose.", "I'm sorry to hear that.", "I'm a student."], "answer": "I feel ill. My head hurts and I have a runny nose.", "exp": "How do you feel? → I feel …"},
+  {"type": "choice", "q": "I feel ill.", "options": ["I'm sorry to hear that. Maybe you should see a doctor.", "That's great!", "You're welcome."], "answer": "I'm sorry to hear that. Maybe you should see a doctor.", "prompt": "听到这句话，你应该怎么回答？", "exp": "听到别人不舒服，先表示关心，再给建议。"},
+  {"type": "choice", "q": "How can we live a healthy life?", "options": ["We need to eat healthy food. We should exercise too.", "I feel ill.", "I'm sorry to hear that."], "answer": "We need to eat healthy food. We should exercise too.", "exp": "问“怎样过健康生活”，回答具体做法。"},
+];
+
 const SPELL = [
   { answer: ["cold"], cn: "感冒；冷的", sentence: "I have a cold.", note: "c-o-l-d。have a cold：感冒。" },
   { answer: ["ill"], cn: "生病的", sentence: "He is ill today.", note: "i-l-l，两个 l。" },
@@ -131,6 +149,6 @@ UNITS.push({
   },
   essayTopic: "My healthy life：写写你怎样保持健康（不少于 6 句）。",
   essayTips: ["① 开头：I want to have a healthy life.", "② 饮食：I should eat more … / I shouldn't eat too much …", "③ 睡眠：I go to bed early. I don't stay up late.", "④ 运动：I play … … times a week.", "⑤ 结尾：Let's be healthy together!"],
-  SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY,
+  BOOK, SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY,
 });
 })();

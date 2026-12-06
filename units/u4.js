@@ -3,6 +3,19 @@
 (function () {
 // ---------------- 1. 单词听写 ----------------
 // say：朗读的英文；answer：正确拼写（可多个）；cn：中文；sentence：例句（朗读用）
+// 课本 Appendix 4 Useful expressions（常用表达法）原句
+const BOOK = [
+  {"type": "order", "hint": "你打算怎么花（这些钱）？", "answer": "How are you going to spend it ?", "exp": "How + are + you + going to + 动词原形？"},
+  {"type": "order", "hint": "我打算买一个书包。", "answer": "I'm going to buy a schoolbag ."},
+  {"type": "order", "hint": "我还想买一些动物类书籍。", "answer": "I also want to buy some animal books .", "exp": "also 放在 want 前面。"},
+  {"type": "order", "hint": "你还打算买什么？", "answer": "What else are you going to buy ?", "exp": "What else + are you going to …? else 紧跟 What。"},
+  {"type": "order", "hint": "我打算给爷爷买一副太阳镜。", "answer": "I'm going to buy a pair of sunglasses for Grandpa .", "exp": "a pair of sunglasses：一副太阳镜；buy … for 某人。"},
+  {"type": "order", "hint": "我还想买一个显微镜。", "answer": "I also want to buy a microscope ."},
+  {"type": "choice", "q": "How are you going to spend it?", "options": ["I'm going to buy a schoolbag.", "I bought a schoolbag.", "I have a schoolbag."], "answer": "I'm going to buy a schoolbag.", "exp": "问句是 going to（打算），答句也用 I'm going to …"},
+  {"type": "choice", "q": "— ______?\n— I'm going to buy a pair of sunglasses for Grandpa.", "options": ["What else are you going to buy?", "What else do you going to buy?", "What else you are going to buy?"], "answer": "What else are you going to buy?", "prompt": "选出课本里的问句：", "exp": "be going to 的问句：What else + are + you + going to buy?"},
+  {"type": "choice", "q": "我还想买一个显微镜。", "options": ["I also want to buy a microscope.", "I want also to buy a microscope.", "Also I want buy a microscope."], "answer": "I also want to buy a microscope.", "prompt": "哪一句是课本里的正确说法？", "exp": "also 放在 want 前面；want to + 动词原形。"},
+];
+
 const SPELL = [
   { answer: ["goods"], cn: "商品；货物", sentence: "People use money to buy goods." , note: "goods 结尾有 s，两个 o。" },
   { answer: ["services"], cn: "服务（复数）", sentence: "We pay for services, like a haircut.", note: "ser-vi-ces，中间是 vi 不是 ve，结尾 ces。" },
@@ -308,7 +321,7 @@ UNITS.push({
     "⑤ 我的看法：It's expensive / useful / nice / cheap.",
     "⑥ 一条建议：You can … / Remember to …",
   ],
-  SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY,
+  BOOK, SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY,
   essayTopic: "介绍你的支出计划，并提一条合理消费的建议（不少于 6 句）。",
 });
 })();

@@ -1,5 +1,20 @@
 // Unit 2 Getting together：聚会与活动 · 一般过去时（made / sang / wore / ran / won / began / woke）
 (function () {
+// 课本 Appendix 4 Useful expressions（常用表达法）原句
+const BOOK = [
+  {"type": "order", "hint": "你中秋假期过得怎么样？", "answer": "How was your Mid-Autumn Festival holiday ?"},
+  {"type": "order", "hint": "你们去旅行了吗？", "answer": "Did you take a trip ?", "exp": "take a trip：去旅行。Did 后面用原形 take。"},
+  {"type": "order", "hint": "你们吃月饼了吗？", "answer": "Did you eat mooncakes ?", "exp": "Did 后面用原形 eat。"},
+  {"type": "order", "hint": "我和妈妈上周日去看了一场马拉松比赛。", "answer": "My mother and I went to a marathon on Sunday .", "exp": "别人放前面，自己放后面：My mother and I。"},
+  {"type": "order", "hint": "你喜欢它哪一点？", "answer": "What did you like about it ?"},
+  {"type": "order", "hint": "我喜欢看参赛者跑步。", "answer": "I liked watching the runners .", "exp": "like + 动词 ing：liked watching。"},
+  {"type": "order", "hint": "你上周末做什么了？", "answer": "What did you do last weekend ?"},
+  {"type": "choice", "q": "Did you take a trip?", "options": ["No, we didn't.", "No, we don't.", "No, we weren't."], "answer": "No, we didn't.", "exp": "Did you …? → Yes, we did. / No, we didn't."},
+  {"type": "choice", "q": "Did you eat mooncakes?", "options": ["Yes, we did.", "Yes, we do.", "Yes, we were."], "answer": "Yes, we did.", "exp": "Did you …? → Yes, we did."},
+  {"type": "choice", "q": "What did you like about it?", "options": ["I liked watching the runners.", "Yes, I liked it.", "It was on Sunday."], "answer": "I liked watching the runners.", "exp": "What 开头不能用 Yes / No 回答。"},
+  {"type": "choice", "q": "How was your Mid-Autumn Festival holiday?", "options": ["It was great!", "It is the Mid-Autumn Festival.", "Yes, it was."], "answer": "It was great!", "exp": "How was …? → It was great!"},
+];
+
 const SPELL = [
   { answer: ["paste"], cn: "粘贴", sentence: "We paste red paper on the door.", note: "p-a-s-t-e，结尾有 e。" },
   { answer: ["dress"], cn: "连衣裙；穿衣服", sentence: "She wore a beautiful dress.", note: "d-r-e-s-s，两个 s。" },
@@ -131,6 +146,6 @@ UNITS.push({
   },
   essayTopic: "写一次家庭聚会或学校活动（不少于 6 句）。",
   essayTips: ["① 时间和地点：Last Saturday, my family got together at …", "② 上午做了什么：In the morning, we made …", "③ 穿了什么：I wore …", "④ 下午 / 晚上：we sang … / we watched …", "⑤ 感受：It was an exciting day."],
-  SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY,
+  BOOK, IRREG: IRREGULAR, SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY,
 });
 })();

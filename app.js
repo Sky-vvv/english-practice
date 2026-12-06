@@ -63,10 +63,10 @@ function toast(msg) {
 }
 
 // ===== 单元 =====
-let unit, SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY;
+let unit, BOOK, IRREG, SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY;
 function setUnit(id) {
   unit = UNITS.find((u) => u.id === id) || UNITS[0];
-  ({ SPELL = [], VERB = [], QUESTION = [], LISTEN = [], READING = [], DIALOG = [], WRITE = [], MODEL_ESSAY = "" } = unit);
+  ({ BOOK = [], IRREG = [], SPELL = [], VERB = [], QUESTION = [], LISTEN = [], READING = [], DIALOG = [], WRITE = [], MODEL_ESSAY = "" } = unit);
   store.unit = unit.id;
   save();
 }
@@ -78,6 +78,11 @@ const unitModules = () => MODULES.filter((m) => itemsFor(m.id).length).map((m) =
 // ===== 题目整理 =====
 function itemsFor(mod) {
   switch (mod) {
+    case "book": return BOOK.map((x, i) => x.type === "order"
+      ? { key: uk(`book:${i}`), kind: "order", prompt: "看中文，排出课本里的句子：", hint: x.hint, answer: x.answer, exp: x.exp || "课本原句，读熟、记牢！" }
+      : { key: uk(`book:${i}`), kind: "choice", prompt: x.prompt || "选出课本里的答句：", sentence: x.q, options: x.options, answer: x.answer, exp: x.exp || "课本原句，读熟、记牢！", readable: !!x.q && /^[\x00-\x7f—–’]+$/.test(x.q) });
+    case "irreg": return IRREG.map(([base, past, cn], i) => ({ key: uk(`irreg:${i}`), kind: "spell", show: base, answer: past.split("|"), cn,
+      sayAfter: `${base.replace(/ \/ /g, ", ")}, ${past.split("|")[0]}`, exp: base === past ? `${base} 的过去式和原形一样。` : `${base} → ${past.split("|").join(" / ")}` }));
     case "spell": return SPELL.map((x, i) => ({ key: uk(`spell:${i}`), kind: "spell", ...x, exp: x.note }));
     case "verb": return VERB.map((x, i) => ({ key: uk(`verb:${i}`), kind: "choice", prompt: "选出正确的词填空：", sentence: x.q, options: x.options, answer: x.answer, exp: x.exp, readable: true }));
     case "question": return QUESTION.map((x, i) => x.type === "order"
@@ -378,20 +383,24 @@ function renderSpell(it) {
   const q = $("#q");
   const word = it.answer[0];
   q.innerHTML = `
-    <p class="prompt">听一听，写出这个单词：</p>
+    ${it.show ? `<p class="prompt">写出这个动词的过去式：</p>
+    <p class="verbshow"><b>${esc(it.show)}</b> → <span class="blank">?</span></p>` : `<p class="prompt">听一听，写出这个单词：</p>
     <div class="listen">
       <button class="big sound" id="play">🔊 读单词</button>
       <button class="big sound slow" id="slow">🐢 慢速</button>
       <button class="big sound ex" id="ex">📖 读例句</button>
-    </div>
+    </div>`}
     <p class="cnword">中文意思：<b>${esc(it.cn)}</b></p>
     <p class="hint" id="hintline"></p>
-    <input id="inp" class="spell" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="在这里输入单词" />
+    <input id="inp" class="spell" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${it.show ? "在这里输入过去式" : "在这里输入单词"}" />
     <div class="row"><button class="big ghost" id="hint">💡 提示</button><button class="big" id="check">✔ 检查</button></div>`;
-  $("#play").onclick = () => speak(word, 0.8);
-  $("#slow").onclick = () => speak(word, 0.5);
-  $("#ex").onclick = () => speak(it.sentence, 0.8);
-  setTimeout(() => speak(word, 0.8), 300);
+  const sayDone = () => speak(it.sayAfter || word, 0.8);
+  if (!it.show) {
+    $("#play").onclick = () => speak(word, 0.8);
+    $("#slow").onclick = () => speak(word, 0.5);
+    $("#ex").onclick = () => speak(it.sentence, 0.8);
+    setTimeout(() => speak(word, 0.8), 300);
+  }
   let hinted = 0, state = "answer";
   $("#hint").onclick = () => {
     if (state !== "answer") return;
@@ -414,7 +423,7 @@ function renderSpell(it) {
         inp.disabled = true; inp.classList.add("good");
         $("#check").disabled = true; $("#hint").disabled = true;
         showFeedback(true, it, `<div class="ans"><b>${esc(word)}</b> ${esc(it.cn)}${hinted ? "（用了提示，下次争取不用！）" : ""}</div>`);
-        speak(word, 0.8);
+        sayDone();
       } else {
         state = "copy";
         inp.value = ""; inp.classList.add("bad");
@@ -434,7 +443,7 @@ function renderSpell(it) {
         $("#check").disabled = true;
         $("#next").disabled = false;
         toast("写对了！记住它哦 👍");
-        speak(word, 0.8);
+        sayDone();
       } else {
         toast("还不对，再仔细看看红色的字母");
       }
@@ -461,7 +470,7 @@ function renderSummary() {
       <div class="score">${round.correct} / ${total}</div>
       <div class="pct">${pct}%</div>
       <p class="msg">${msg}</p>
-      ${round.wrongs.length ? `<div class="wrong-list"><b>这轮错了的题：</b>${round.wrongs.map((w) => `<div>• ${esc(w.kind === "spell" ? w.answer[0] + "（" + w.cn + "）" : w.kind === "order" ? w.answer.replace(/ ([?.!,])/g, "$1") : w.say || (w.sentence || w.prompt).replace(/\n/g, " ") + " → " + (w.tf ? (w.answer === "T" ? "对" : "错") : w.answer))}</div>`).join("")}</div>` : ""}
+      ${round.wrongs.length ? `<div class="wrong-list"><b>这轮错了的题：</b>${round.wrongs.map((w) => `<div>• ${esc(w.kind === "spell" ? (w.show ? w.show + " → " : "") + w.answer[0] + "（" + w.cn + "）" : w.kind === "order" ? w.answer.replace(/ ([?.!,])/g, "$1") : w.say || (w.sentence || w.prompt).replace(/\n/g, " ") + " → " + (w.tf ? (w.answer === "T" ? "对" : "错") : w.answer))}</div>`).join("")}</div>` : ""}
       <div class="row">
         <button class="big" id="again">再来一轮</button>
         <button class="big ghost" id="home2">回首页</button>

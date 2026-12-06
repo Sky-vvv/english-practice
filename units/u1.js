@@ -1,5 +1,21 @@
 // Unit 1 Amazing places：旅行见闻 · 一般过去时（was / were / went / saw / ate / took）
 (function () {
+// 课本 Appendix 4 Useful expressions（常用表达法）原句
+const BOOK = [
+  {"type": "order", "hint": "你周末过得怎么样？", "answer": "How was your weekend ?"},
+  {"type": "order", "hint": "我去爬长城了。", "answer": "I climbed the Great Wall .", "exp": "climb 是规则动词，过去式加 ed：climbed。"},
+  {"type": "order", "hint": "我上个星期六去参观“姜饼屋”了。", "answer": "I visited the Gingerbread House last Saturday .", "exp": "visit → visited。"},
+  {"type": "order", "hint": "你暑假去哪儿了？", "answer": "Where did you go over the summer holidays ?", "exp": "over the summer holidays：在暑假期间。"},
+  {"type": "order", "hint": "我和家人去西安了。", "answer": "I went to Xi'an with my family ."},
+  {"type": "order", "hint": "你们在那儿做了些什么？", "answer": "What did you do there ?"},
+  {"type": "order", "hint": "我们去看兵马俑了。", "answer": "We went to see the Terracotta Warriors .", "exp": "went to see …：去看了……"},
+  {"type": "order", "hint": "你们还做什么了？", "answer": "What else did you do ?", "exp": "What else …? 还有什么……？else 紧跟在 What 后面。"},
+  {"type": "order", "hint": "我还参观了故宫博物院。", "answer": "I also visited the Palace Museum .", "exp": "also 放在动词前面。（老师补充的答句）"},
+  {"type": "choice", "q": "How was your weekend?", "options": ["It was great! I climbed the Great Wall.", "I'm going to climb the Great Wall.", "Yes, I did."], "answer": "It was great! I climbed the Great Wall.", "exp": "How was …? 用 It was … 回答，后面用过去式说做了什么。"},
+  {"type": "choice", "q": "Where did you go over the summer holidays?", "options": ["I went to Xi'an with my family.", "We went to see the Terracotta Warriors.", "It was great!"], "answer": "I went to Xi'an with my family.", "exp": "Where 问地点：I went to + 地点。"},
+  {"type": "choice", "q": "What did you do there?", "options": ["We went to see the Terracotta Warriors.", "I went there by train.", "Yes, we did."], "answer": "We went to see the Terracotta Warriors.", "exp": "What did you do? 回答做了什么事。"},
+];
+
 const SPELL = [
   { answer: ["was"], cn: "曾是；曾在（is / am 的过去式）", sentence: "The view was beautiful.", note: "am / is → was；are → were。" },
   { answer: ["climb"], cn: "爬；攀登", sentence: "We are going to climb the mountain.", note: "c-l-i-m-b，结尾的 b 不发音，但要写。" },
@@ -131,6 +147,6 @@ UNITS.push({
   },
   essayTopic: "My trip：写一次你的旅行（不少于 6 句）。",
   essayTips: ["① 去了哪儿：I went to …", "② 怎么去的：We went there by …", "③ 看到什么：We saw …", "④ 吃了什么：We ate …", "⑤ 做了什么：I took photos. / We climbed …", "⑥ 感觉怎样：It was amazing / great."],
-  SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY,
+  BOOK, IRREG: IRREGULAR, SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY,
 });
 })();
