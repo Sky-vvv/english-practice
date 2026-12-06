@@ -21,6 +21,12 @@ const store = (() => {
   d.wrong = d.wrong || {}; // key -> 次数
   d.best = d.best || {};   // module -> 最好正确率
   d.done = d.done || 0;    // 做过的题数
+  if (!d.v2) { // 旧存档（只有第四单元）迁移到分单元格式
+    const w = {}, b = {};
+    Object.keys(d.wrong).forEach((k) => (w["u4|" + k] = d.wrong[k]));
+    Object.keys(d.best).forEach((k) => (b["u4|" + k] = d.best[k]));
+    d.wrong = w; d.best = b; d.v2 = true;
+  }
   return d;
 })();
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} };
@@ -56,28 +62,40 @@ function toast(msg) {
   setTimeout(() => t.remove(), 2200);
 }
 
+// ===== 单元 =====
+let unit, SPELL, VERB, QUESTION, LISTEN, READING, DIALOG, WRITE, MODEL_ESSAY;
+function setUnit(id) {
+  unit = UNITS.find((u) => u.id === id) || UNITS[0];
+  ({ SPELL = [], VERB = [], QUESTION = [], LISTEN = [], READING = [], DIALOG = [], WRITE = [], MODEL_ESSAY = "" } = unit);
+  store.unit = unit.id;
+  save();
+}
+const uk = (k) => `${unit.id}|${k}`;
+const unitWrongKeys = () => Object.keys(store.wrong).filter((k) => k.startsWith(unit.id + "|"));
+const unitModules = () => MODULES.filter((m) => itemsFor(m.id).length);
+
 // ===== 题目整理 =====
 function itemsFor(mod) {
   switch (mod) {
-    case "spell": return SPELL.map((x, i) => ({ key: `spell:${i}`, kind: "spell", ...x }));
-    case "verb": return VERB.map((x, i) => ({ key: `verb:${i}`, kind: "choice", prompt: "选出正确的词填空：", sentence: x.q, options: x.options, answer: x.answer, exp: x.exp, readable: true }));
+    case "spell": return SPELL.map((x, i) => ({ key: uk(`spell:${i}`), kind: "spell", ...x }));
+    case "verb": return VERB.map((x, i) => ({ key: uk(`verb:${i}`), kind: "choice", prompt: "选出正确的词填空：", sentence: x.q, options: x.options, answer: x.answer, exp: x.exp, readable: true }));
     case "question": return QUESTION.map((x, i) => x.type === "order"
-      ? { key: `question:${i}`, kind: "order", prompt: "看答句，把问句排好：", hint: x.hint, answer: x.answer, exp: x.exp }
-      : { key: `question:${i}`, kind: "choice", prompt: "选出正确的问句：", sentence: x.q, options: x.options, answer: x.answer, exp: x.exp });
-    case "listen": return LISTEN.map((x, i) => ({ key: `listen:${i}`, kind: "choice", prompt: "听问句，选出最合适的答句：", say: x.say, options: x.options, answer: x.answer, exp: x.exp }));
+      ? { key: uk(`question:${i}`), kind: "order", prompt: "看答句，把问句排好：", hint: x.hint, answer: x.answer, exp: x.exp }
+      : { key: uk(`question:${i}`), kind: "choice", prompt: "选出正确的问句：", sentence: x.q, options: x.options, answer: x.answer, exp: x.exp });
+    case "listen": return LISTEN.map((x, i) => ({ key: uk(`listen:${i}`), kind: "choice", prompt: "听问句，选出最合适的答句：", say: x.say, options: x.options, answer: x.answer, exp: x.exp }));
     case "read": {
       const out = [];
       READING.forEach((p, pi) => p.qs.forEach((q, qi) => out.push({
-        key: `read:${pi}:${qi}`, kind: "choice", passage: p, pIndex: pi,
+        key: uk(`read:${pi}:${qi}`), kind: "choice", passage: p, pIndex: pi,
         prompt: q.options ? "根据短文选择：" : "根据短文判断对错：",
         sentence: q.q, options: q.options || ["T", "F"], tf: !q.options, answer: q.answer, exp: q.exp,
       })));
       return out;
     }
-    case "dialog": return DIALOG.map((x, i) => ({ key: `dialog:${i}`, kind: "choice", prompt: "选出合适的句子补全对话：", lines: x.lines, options: x.options, answer: x.answer, exp: x.exp }));
+    case "dialog": return DIALOG.map((x, i) => ({ key: uk(`dialog:${i}`), kind: "choice", prompt: "选出合适的句子补全对话：", lines: x.lines, options: x.options, answer: x.answer, exp: x.exp }));
     case "write": return WRITE.map((x, i) => x.type === "order"
-      ? { key: `write:${i}`, kind: "order", prompt: "看中文，把英文句子排好：", hint: x.hint, answer: x.answer, exp: x.exp }
-      : { key: `write:${i}`, kind: "choice", prompt: x.q, options: x.options, answer: x.answer, exp: x.exp });
+      ? { key: uk(`write:${i}`), kind: "order", prompt: "看中文，把英文句子排好：", hint: x.hint, answer: x.answer, exp: x.exp }
+      : { key: uk(`write:${i}`), kind: "choice", prompt: x.q, options: x.options, answer: x.answer, exp: x.exp });
   }
   return [];
 }
@@ -85,14 +103,14 @@ const ALL_ITEMS = () => MODULES.flatMap((m) => itemsFor(m.id));
 
 function buildRound(modId) {
   if (modId === "review") {
-    const keys = Object.keys(store.wrong);
+    const keys = unitWrongKeys();
     return shuffle(ALL_ITEMS().filter((it) => keys.includes(it.key))).slice(0, 12);
   }
   const mod = MODULES.find((m) => m.id === modId);
   const items = itemsFor(modId);
   if (modId === "read") {
     // 随机两篇短文，题目按原顺序
-    const ps = shuffle(READING.map((_, i) => i)).slice(0, 2);
+    const ps = shuffle(READING.map((_, i) => i)).slice(0, 2).sort((x, y) => x - y);
     return ps.flatMap((pi) => items.filter((it) => it.pIndex === pi));
   }
   // 错题优先出现
@@ -104,34 +122,38 @@ function buildRound(modId) {
 // ===== 首页 =====
 function renderHome() {
   speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel();
-  const wrongN = Object.keys(store.wrong).length;
+  const wrongN = unitWrongKeys().length;
   app().innerHTML = `
     <header class="top">
       <div>
         <h1>英语小勇士 · 专项特训</h1>
-        <p class="sub">人教版 PEP 六年级上册 · 理财 / be going to</p>
+        <p class="sub">人教版 PEP 六年级上册</p>
       </div>
       <div class="stars">⭐ ${store.stars}</div>
     </header>
-    <p class="hello">今天练一个小关卡就很棒！每答对一题得 1 颗星 ⭐</p>
+    <div class="units">
+      ${UNITS.map((u) => `<button class="unit ${u.id === unit.id ? "on" : ""}" data-unit="${u.id}"><b>${esc(u.name)}</b><span>${esc(u.title)}</span></button>`).join("")}
+      <span class="unit soon"><b>更多单元</b><span>陆续添加中</span></span>
+    </div>
+    <p class="hello"><b>${esc(unit.name)} · ${esc(unit.title)}</b>（${esc(unit.desc)}）<br>今天练一个小关卡就很棒！每答对一题得 1 颗星 ⭐</p>
     <div class="grid">
-      ${MODULES.map((m) => `
+      ${unitModules().map((m) => `
         <button class="card" data-mod="${m.id}">
           <span class="icon">${m.icon}</span>
           <span class="title">${m.title}</span>
           <span class="desc">${esc(m.desc)}</span>
-          ${store.best[m.id] != null ? `<span class="best">最好成绩 ${store.best[m.id]}%</span>` : `<span class="best new">还没练过</span>`}
+          ${store.best[uk(m.id)] != null ? `<span class="best">最好成绩 ${store.best[uk(m.id)]}%</span>` : `<span class="best new">还没练过</span>`}
         </button>`).join("")}
       <button class="card review ${wrongN ? "" : "disabled"}" data-mod="review">
         <span class="icon">📒</span>
         <span class="title">错题本</span>
         <span class="desc">${wrongN ? `有 ${wrongN} 道题等你复习` : "暂时没有错题，真棒！"}</span>
       </button>
-      <button class="card essay" data-mod="essay">
+      ${MODEL_ESSAY ? `<button class="card essay" data-mod="essay">
         <span class="icon">🌟</span>
         <span class="title">作文范文</span>
-        <span class="desc">看看 6 句话的作文怎么写</span>
-      </button>
+        <span class="desc">看看这个单元的作文怎么写</span>
+      </button>` : ""}
     </div>
     <footer class="foot">已练习 ${store.done} 题 · <button class="link" id="reset">清空记录</button></footer>
   `;
@@ -141,6 +163,7 @@ function renderHome() {
     if (id === "review" && !wrongN) return toast("没有错题啦，去练新题吧！");
     startRound(id);
   }));
+  app().querySelectorAll("button.unit").forEach((b) => b.addEventListener("click", () => { setUnit(b.dataset.unit); renderHome(); }));
   $("#reset").addEventListener("click", () => {
     if (confirm("确定要清空星星和错题记录吗？")) {
       localStorage.removeItem(STORE_KEY);
@@ -153,7 +176,7 @@ function renderEssay() {
   app().innerHTML = `
     <header class="top"><button class="back" id="home">‹ 返回</button><h2>作文范文</h2><span></span></header>
     <div class="panel">
-      <p class="cn">题目：介绍你的支出计划，并提一条合理消费的建议（不少于 6 句）。</p>
+      <p class="cn">题目：${esc(unit.essayTopic || "")}</p>
       <ol class="essay-list">
         ${MODEL_ESSAY.split("\n").map((l) => `<li><span>${esc(l)}</span> <button class="mini speak" data-say="${esc(l)}">🔊</button></li>`).join("")}
       </ol>
@@ -198,7 +221,7 @@ function renderItem() {
   app().innerHTML = `
     <header class="top">
       <button class="back" id="home">‹ 返回</button>
-      <h2>${modTitle(round.modId)}</h2>
+      <h2>${modTitle(round.modId)} <small>${esc(unit.name)}</small></h2>
       <div class="stars">⭐ ${store.stars}</div>
     </header>
     <div class="bar"><div style="width:${(round.i / total) * 100}%"></div></div>
@@ -435,11 +458,11 @@ function diffHTML(mine, word) {
 function renderSummary() {
   const total = round.items.length;
   const pct = Math.round((round.correct / total) * 100);
-  if (round.modId !== "review") store.best[round.modId] = Math.max(store.best[round.modId] || 0, pct);
+  if (round.modId !== "review") store.best[uk(round.modId)] = Math.max(store.best[uk(round.modId)] || 0, pct);
   save();
   const msg = pct === 100 ? "全对！你是英语小勇士！🏆" : pct >= 80 ? "非常棒！再练一轮争取全对！" : pct >= 60 ? "进步中！错题已经放进错题本了。" : "别灰心，多练几次一定行！💪";
   app().innerHTML = `
-    <header class="top"><button class="back" id="home">‹ 首页</button><h2>${modTitle(round.modId)}</h2><div class="stars">⭐ ${store.stars}</div></header>
+    <header class="top"><button class="back" id="home">‹ 首页</button><h2>${modTitle(round.modId)} <small>${esc(unit.name)}</small></h2><div class="stars">⭐ ${store.stars}</div></header>
     <div class="panel center">
       <div class="score">${round.correct} / ${total}</div>
       <div class="pct">${pct}%</div>
@@ -455,4 +478,5 @@ function renderSummary() {
   $("#again").onclick = () => startRound(round.modId);
 }
 
+setUnit(store.unit);
 renderHome();

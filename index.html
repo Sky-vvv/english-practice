@@ -20,6 +20,12 @@ h1{font-size:1.5rem;margin:0}h2{font-size:1.2rem;margin:0;text-align:center;flex
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .sub{margin:2px 0 0;color:var(--muted);font-size:.85rem}
 .stars{background:#fff7e0;color:#9a6200;font-weight:700;padding:6px 14px;border-radius:999px;white-space:nowrap}
+.units{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;-webkit-overflow-scrolling:touch}
+.unit{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 16px;min-width:130px}
+.unit b{font-size:1rem}.unit span{font-size:.8rem;color:var(--muted)}
+.unit.on{background:var(--blue);border-color:var(--blue);color:#fff}.unit.on span{color:#e3eaff}
+.unit.soon{border-style:dashed;opacity:.7}
+h2 small{font-size:.75rem;color:var(--muted);font-weight:500}
 .hello{background:#fff;border-radius:14px;padding:12px 16px;margin:0 0 16px;border:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 16px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:150px;box-shadow:0 2px 0 var(--line);transition:transform .08s}
@@ -105,7 +111,8 @@ h1{font-size:1.5rem;margin:0}h2{font-size:1.2rem;margin:0;text-align:center;flex
 <body>
 <div id="app"></div>
 <noscript>请打开浏览器的 JavaScript 后再使用。</noscript>
-<script src="data.js"></script>
+<script src="common.js"></script>
+<script src="units/u4.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
